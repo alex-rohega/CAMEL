@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 from datetime import datetime, timedelta, timezone
 from typing import Awaitable, Callable
@@ -52,6 +53,9 @@ class GameMonitor:
         self.tracked_accounts: dict[str, RiotAccount] = {}  # puuid -> RiotAccount
         self._active_match_ids: set[str] = set()
         self._auth_error_notified = False
+        self._api_key_hash = hashlib.sha256(
+            config.riot_api_key.encode("utf-8")
+        ).hexdigest()[:16]
 
     @property
     def tracked_puuid_to_label(self) -> dict[str, str]:
@@ -62,7 +66,9 @@ class GameMonitor:
         resolved: dict[str, RiotAccount] = {}
         for player_cfg in self.config.tracked_players:
             cached = self.store.get_cached_account(
-                player_cfg.riot_id, self.config.riot_platform
+                player_cfg.riot_id,
+                self.config.riot_platform,
+                api_key_hash=self._api_key_hash,
             )
             if cached is not None:
                 resolved[cached.puuid] = cached
@@ -70,7 +76,11 @@ class GameMonitor:
             account = await self.riot_client.get_account_by_riot_id(
                 player_cfg.game_name, player_cfg.tag_line
             )
-            self.store.upsert_account(account, self.config.riot_platform)
+            self.store.upsert_account(
+                account,
+                self.config.riot_platform,
+                api_key_hash=self._api_key_hash,
+            )
             resolved[account.puuid] = account
             logger.info("Resolved %s -> %s", account.riot_id, account.puuid)
 

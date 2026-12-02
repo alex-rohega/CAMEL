@@ -63,11 +63,16 @@ def _sample_prediction(game_id: int, *, blue_tracked: bool = True, both_same_tea
 def test_account_cache_roundtrip(tmp_path: Path) -> None:
     store = PredictionStore(tmp_path / "nested" / "camel.db")
     acc = RiotAccount(puuid="puuid-123", game_name="goy manager", tag_line="torah")
-    store.upsert_account(acc, "la1")
+    store.upsert_account(acc, "la1", api_key_hash="key_v1")
 
-    cached = store.get_cached_account("GOY MANAGER#TORAH", "la1")
+    cached = store.get_cached_account("GOY MANAGER#TORAH", "la1", api_key_hash="key_v1")
     assert cached == acc
-    assert store.get_cached_account("goy manager#torah", "na1") is None
+    assert store.get_cached_account("goy manager#torah", "na1", api_key_hash="key_v1") is None
+    assert store.get_cached_account("goy manager#torah", "la1", api_key_hash="key_v2") is None
+
+    acc_v2 = RiotAccount(puuid="puuid-456", game_name="goy manager", tag_line="torah")
+    store.upsert_account(acc_v2, "la1", api_key_hash="key_v2")
+    assert store.get_cached_account("goy manager#torah", "la1", api_key_hash="key_v2") == acc_v2
     store.close()
 
 

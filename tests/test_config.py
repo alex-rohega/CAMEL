@@ -47,6 +47,7 @@ def test_platform_to_regional_routing() -> None:
 
 
 def test_config_from_env_defaults_and_clamping(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("camel.config.load_dotenv", lambda: None)
     monkeypatch.setenv("RIOT_API_KEY", "RGAPI-test")
     monkeypatch.setenv("DISCORD_TOKEN", "disc-token")
     monkeypatch.setenv("DISCORD_CHANNEL_ID", "999888777")
@@ -66,6 +67,7 @@ def test_config_from_env_defaults_and_clamping(monkeypatch: pytest.MonkeyPatch) 
 
 
 def test_config_from_env_validation_errors(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr("camel.config.load_dotenv", lambda: None)
     monkeypatch.delenv("RIOT_API_KEY", raising=False)
     monkeypatch.delenv("DISCORD_TOKEN", raising=False)
     monkeypatch.delenv("DISCORD_CHANNEL_ID", raising=False)

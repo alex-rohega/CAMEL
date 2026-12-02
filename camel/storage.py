@@ -47,10 +47,19 @@ class PredictionStore:
                     tag_line TEXT NOT NULL,
                     puuid TEXT NOT NULL,
                     platform TEXT NOT NULL,
+                    api_key_hash TEXT NOT NULL DEFAULT '',
                     updated_at TEXT NOT NULL
                 )
                 """
             )
+            acct_cols = {
+                row["name"]
+                for row in self._conn.execute("PRAGMA table_info(account_cache)").fetchall()
+            }
+            if "api_key_hash" not in acct_cols:
+                self._conn.execute(
+                    "ALTER TABLE account_cache ADD COLUMN api_key_hash TEXT NOT NULL DEFAULT ''"
+                )
             self._conn.execute(
                 """
                 CREATE TABLE IF NOT EXISTS predictions (
@@ -121,18 +130,21 @@ class PredictionStore:
     def close(self) -> None:
         self._conn.close()
 
-    def upsert_account(self, account: RiotAccount, platform: str) -> None:
+    def upsert_account(
+        self, account: RiotAccount, platform: str, api_key_hash: str = ""
+    ) -> None:
         with self._conn:
             self._conn.execute(
                 """
                 INSERT INTO account_cache (
-                    riot_id_lower, game_name, tag_line, puuid, platform, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?)
+                    riot_id_lower, game_name, tag_line, puuid, platform, api_key_hash, updated_at
+                ) VALUES (?, ?, ?, ?, ?, ?, ?)
                 ON CONFLICT(riot_id_lower) DO UPDATE SET
                     game_name = excluded.game_name,
                     tag_line = excluded.tag_line,
                     puuid = excluded.puuid,
                     platform = excluded.platform,
+                    api_key_hash = excluded.api_key_hash,
                     updated_at = excluded.updated_at
                 """,
                 (
@@ -141,18 +153,21 @@ class PredictionStore:
                     account.tag_line,
                     account.puuid,
                     platform.lower(),
+                    api_key_hash,
                     utc_now_iso(),
                 ),
             )
 
-    def get_cached_account(self, riot_id: str, platform: str) -> RiotAccount | None:
+    def get_cached_account(
+        self, riot_id: str, platform: str, api_key_hash: str = ""
+    ) -> RiotAccount | None:
         row = self._conn.execute(
             """
             SELECT puuid, game_name, tag_line
             FROM account_cache
-            WHERE riot_id_lower = ? AND platform = ?
+            WHERE riot_id_lower = ? AND platform = ? AND api_key_hash = ?
             """,
-            (riot_id.strip().lower(), platform.lower()),
+            (riot_id.strip().lower(), platform.lower(), api_key_hash),
         ).fetchone()
         if row is None:
             return None
