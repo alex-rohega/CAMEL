@@ -128,7 +128,7 @@ def build_live_prediction_embed(prediction: PredictionResult) -> discord.Embed:
 
     if prediction.matchup_type == "head_to_head" and len(tracked) >= 2:
         p1, p2 = tracked[0], tracked[1]
-        title = f"🐪 CAMEL Head-to-Head — {p1.riot_id} vs {p2.riot_id}"
+        title = f"CAMEL Head-to-Head — {p1.riot_id} vs {p2.riot_id}"
         color = COLOR_GOLD
         blue_p = next((t for t in tracked if t.team_id == 100), p1)
         red_p = next((t for t in tracked if t.team_id == 200), p2)
@@ -143,7 +143,7 @@ def build_live_prediction_embed(prediction: PredictionResult) -> discord.Embed:
         team_prob = tracked[0].win_prob
         team_id = tracked[0].team_id
         team_emoji = "🟦 Blue Side" if team_id == 100 else "🟥 Red Side"
-        title = f"🐪 CAMEL Duo Alert — {names}"
+        title = f"CAMEL Duo Alert — {names}"
         color = COLOR_GREEN if team_prob >= 0.55 else (COLOR_RED if team_prob <= 0.45 else COLOR_BLUE)
         champs = ", ".join(f"{tp.riot_id} ({tp.champion_name})" for tp in tracked)
         description = (
@@ -155,7 +155,7 @@ def build_live_prediction_embed(prediction: PredictionResult) -> discord.Embed:
     elif tracked:
         tp = tracked[0]
         team_emoji = "🟦 Blue Side" if tp.team_id == 100 else "🟥 Red Side"
-        title = f"🐪 CAMEL Live Prediction — {tp.riot_id} ({tp.champion_name})"
+        title = f"CAMEL Live Prediction — {tp.riot_id} ({tp.champion_name})"
         color = COLOR_GREEN if tp.win_prob >= 0.55 else (COLOR_RED if tp.win_prob <= 0.45 else COLOR_BLUE)
         description = (
             f"**{game.queue_name}** ({game.platform_id}) • `{_format_elapsed(game)}` • {team_emoji}\n"
@@ -163,7 +163,7 @@ def build_live_prediction_embed(prediction: PredictionResult) -> discord.Embed:
             f"🟦 Blue `{prediction.blue_win_prob * 100:.1f}%` {format_prob_bar(prediction.blue_win_prob)} `{prediction.red_win_prob * 100:.1f}%` Red 🟥"
         )
     else:
-        title = f"🐪 CAMEL Live Prediction — {game.queue_name}"
+        title = f"CAMEL Live Prediction — {game.queue_name}"
         color = COLOR_BLUE
         description = (
             f"**{game.queue_name}** ({game.platform_id}) • `{_format_elapsed(game)}`\n"
@@ -305,7 +305,7 @@ def build_post_game_embed(
 def build_status_embed(statuses: Iterable[dict]) -> discord.Embed:
     """Build `/status` embed showing live state and rank for tracked players."""
     embed = discord.Embed(
-        title="🐪 CAMEL Tracked Players Status",
+        title="CAMEL Tracked Players Status",
         color=COLOR_BLUE,
     )
     rows = list(statuses)
@@ -337,7 +337,7 @@ def build_status_embed(statuses: Iterable[dict]) -> discord.Embed:
 def build_accuracy_embed(stats: AccuracyStats) -> discord.Embed:
     """Build `/accuracy` embed summarizing CAMEL calibration and per-player records."""
     embed = discord.Embed(
-        title="🐪 CAMEL Prediction Accuracy",
+        title="CAMEL Prediction Accuracy",
         color=COLOR_GOLD,
     )
 
@@ -384,7 +384,7 @@ def build_accuracy_embed(stats: AccuracyStats) -> discord.Embed:
 def build_history_embed(records: list[StoredPredictionRecord]) -> discord.Embed:
     """Build `/history` embed listing recent predictions."""
     embed = discord.Embed(
-        title="🐪 Recent CAMEL Predictions",
+        title="Recent CAMEL Predictions",
         color=COLOR_BLUE,
     )
     if not records:
